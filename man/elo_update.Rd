@@ -20,8 +20,8 @@ can move a rating. Defaults to 32.}
 400, the standard chess value.}
 }
 \value{
-A list with elements \code{winner} and \code{loser} holding the updated
-ratings.
+A list with elements \code{winner} and \code{loser}, each a numeric vector
+of updated ratings the same length as the inputs.
 }
 \description{
 Updates both players' ratings after a single match. The winner gains
@@ -38,4 +38,8 @@ elo_update(1400, 1600)
 
 # A smaller K-factor makes ratings move more slowly
 elo_update(1400, 1600, k = 16)
+}
+\seealso{
+\code{\link[=elo_expected]{elo_expected()}} for the win probability, and \code{\link[=compute_elo]{compute_elo()}}
+to apply updates across many matches.
 }

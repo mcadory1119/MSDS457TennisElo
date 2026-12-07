@@ -35,3 +35,7 @@ elo_expected(1700, 1500)
 # Vectorized over several matchups
 elo_expected(c(1600, 1800, 2000), 1700)
 }
+\seealso{
+\code{\link[=elo_update]{elo_update()}} to update ratings after a match, and
+\code{\link[=predict_match]{predict_match()}} to forecast real matchups.
+}

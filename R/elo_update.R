@@ -13,8 +13,10 @@
 #'   can move a rating. Defaults to 32.
 #' @inheritParams elo_expected
 #'
-#' @return A list with elements `winner` and `loser` holding the updated
-#'   ratings.
+#' @return A list with elements `winner` and `loser`, each a numeric vector
+#'   of updated ratings the same length as the inputs.
+#' @seealso [elo_expected()] for the win probability, and [compute_elo()]
+#'   to apply updates across many matches.
 #' @export
 #'
 #' @examples

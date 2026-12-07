@@ -13,6 +13,8 @@
 #'
 #' @return A numeric vector of probabilities between 0 and 1 that player A
 #'   wins.
+#' @seealso [elo_update()] to update ratings after a match, and
+#'   [predict_match()] to forecast real matchups.
 #' @export
 #'
 #' @examples

@@ -1,0 +1,178 @@
+---
+title: "Rating tennis players by surface with MSDS457TennisElo"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rating tennis players by surface with MSDS457TennisElo}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r load}
+library(MSDS457TennisElo)
+```
+
+This vignette walks through the package from start to finish. It answers
+four questions with the bundled ATP data:
+
+1. Who are the best players right now, and does the answer change by surface?
+2. How likely is one player to beat another on a given surface?
+3. How have the top players' ratings moved over the last three seasons?
+4. How much do the model's settings change the results?
+
+## How Elo works, in one paragraph
+
+Every player starts with a rating of 1,500. After each match, the winner
+takes points from the loser. The number of points depends on how surprising
+the result was: a heavy favorite who wins gains only a few points, while an
+underdog who wins gains many. The gap between two ratings converts directly
+into a win probability with `elo_expected()`:
+
+```{r expected}
+# Equal ratings: a coin flip
+elo_expected(1500, 1500)
+
+# A 200-point favorite wins about 76% of the time
+elo_expected(1700, 1500)
+
+# After an upset, the underdog gains about 24 points
+elo_update(winner_rating = 1400, loser_rating = 1600)
+```
+
+Tennis adds a twist: many players are much stronger on one surface than
+another. The package therefore keeps an overall rating and a separate
+rating for hard, clay, and grass courts, and blends the two.
+
+## The data
+
+`atp_matches` holds 8,168 ATP tour-level singles matches from the 2023
+through 2025 seasons, already cleaned and sorted in the order the matches
+were played (see `?atp_matches`).
+
+```{r data}
+dim(atp_matches)
+head(atp_matches[, c("tourney_date", "tourney_name", "surface", "round",
+                     "winner_name", "loser_name", "score")])
+
+# Hard courts dominate the calendar; grass is a short season
+table(atp_matches$surface)
+```
+
+If you add your own seasons from Jeff Sackmann's raw files, run them through
+`prep_matches()` first. It converts dates, drops walkovers and unrated
+surfaces, and puts matches in play order.
+
+## Computing the ratings
+
+`compute_elo()` runs every match through the rating update and records
+each player's ratings before and after every match.
+
+```{r compute}
+elo <- compute_elo(atp_matches)
+elo
+```
+
+## Question 1: Who are the best players?
+
+```{r top-overall}
+top_players(elo, n = 10)
+```
+
+Rankings by surface use the blended rating, so the order shifts from
+surface to surface:
+
+```{r top-surface}
+top_players(elo, surface = "Clay", n = 5)
+top_players(elo, surface = "Grass", n = 5)
+```
+
+The `as_of` argument rewinds the clock. Here are the top clay-court players
+at the end of the 2024 season:
+
+```{r top-asof}
+top_players(elo, surface = "Clay", n = 5, as_of = "2024-12-31")
+```
+
+## Question 2: Who wins the matchup?
+
+`predict_match()` turns two players' blended ratings on a surface into win
+probabilities.
+
+```{r predict}
+predict_match(elo, "Jannik Sinner", "Carlos Alcaraz", surface = "Hard")
+predict_match(elo, "Jannik Sinner", "Carlos Alcaraz", surface = "Grass")
+```
+
+Using `as_of`, you can make a forecast with only the information available
+before a tournament began. This is the Wimbledon 2025 final matchup, using
+ratings from the day before the tournament started:
+
+```{r predict-asof}
+predict_match(elo, "Jannik Sinner", "Carlos Alcaraz",
+              surface = "Grass", as_of = "2025-06-29")
+```
+
+Sinner won that final. A 38% chance is far from zero, which is a useful
+reminder that Elo gives probabilities, not guarantees.
+
+## Question 3: How have ratings changed?
+
+```{r plot-overall}
+plot_elo_history(elo, c("Jannik Sinner", "Carlos Alcaraz", "Novak Djokovic"))
+```
+
+Surface plots follow only the matches on that surface:
+
+```{r plot-clay}
+plot_elo_history(elo, c("Carlos Alcaraz", "Jannik Sinner", "Casper Ruud"),
+                 surface = "Clay")
+```
+
+Because the result is a ggplot object, you can add your own layers or save
+it with `ggplot2::ggsave()`.
+
+## Question 4: How much do the settings matter?
+
+`surface_weight` controls how much the surface rating counts. At `0`, every
+surface ranking is identical to the overall ranking. At `1`, only matches on
+that surface matter.
+
+```{r weights}
+clay_overall_only <- top_players(compute_elo(atp_matches, surface_weight = 0),
+                                 surface = "Clay", n = 3)
+clay_surface_only <- top_players(compute_elo(atp_matches, surface_weight = 1),
+                                 surface = "Clay", n = 3)
+clay_overall_only
+clay_surface_only
+```
+
+With full weight on clay results, Carlos Alcaraz moves clearly ahead of
+Jannik Sinner. The default of 0.5 sits between these extremes. The K-factor
+(`k`) works the same way: larger values make ratings react faster to recent
+results, and smaller values make them steadier.
+
+## Limitations
+
+* Every player starts the 2023 season at 1,500, so ratings in early 2023
+  are still settling. The `min_matches` argument of `top_players()` screens
+  out players with little data.
+* Surface ratings start at a player's overall rating the first time they
+  play on that surface. This keeps grass ratings on the same scale as other
+  surfaces, even though grass makes up only about 12% of matches.
+* Retirements count as wins for the player who advanced. Use
+  `prep_matches(drop_incomplete = TRUE)` to leave them out.
+
+## Data source and license
+
+The match data comes from Jeff Sackmann's tennis_atp project (Tennis
+Abstract) and is licensed under CC BY-NC-SA 4.0. It may be used for
+non-commercial purposes with attribution. See `inst/COPYRIGHTS` in the
+package source for details.

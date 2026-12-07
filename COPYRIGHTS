@@ -1,0 +1,17 @@
+MSDS457TennisElo copyright and licensing notes
+==============================================
+
+Package code (everything under R/, tests/, vignettes/, and data-raw/) is
+released under the MIT license; see the LICENSE file.
+
+The bundled dataset in data/atp_matches.rda is derived from Jeff Sackmann's
+tennis_atp match data (Tennis Abstract), accessed through the archived mirror
+at https://huggingface.co/datasets/Aneeshers/tennis-sackmann-archive.
+
+That data is licensed under the Creative Commons Attribution-NonCommercial-
+ShareAlike 4.0 International license (CC BY-NC-SA 4.0):
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The MIT license does NOT apply to the dataset. Any use of data/atp_matches.rda
+must credit Jeff Sackmann / Tennis Abstract, must be non-commercial, and any
+adapted version must be shared under the same license.

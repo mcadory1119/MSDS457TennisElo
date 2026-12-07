@@ -2,7 +2,26 @@ url: https://mcadory1119.github.io/MSDS457TennisElo/
 template:
   bootstrap: 5
 reference:
-- title: Elo rating functions
+- title: Rating math
+  desc: The core Elo formulas for a single match.
   contents:
   - elo_expected
   - elo_update
+- title: Ratings workflow
+  desc: Clean match data, rate every match, and use the results.
+  contents:
+  - prep_matches
+  - compute_elo
+  - top_players
+  - predict_match
+  - plot_elo_history
+- title: Data
+  contents:
+  - atp_matches
+- title: Package
+  contents:
+  - MSDS457TennisElo-package
+articles:
+- title: Get started
+  contents:
+  - tennis-elo

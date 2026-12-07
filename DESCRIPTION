@@ -1,21 +1,33 @@
 Package: MSDS457TennisElo
 Type: Package
 Title: Surface-Adjusted Elo Ratings for Professional Tennis
-Version: 0.1.0
-Authors@R: 
+Version: 1.0.0
+Authors@R:
     person("Ryenn", "McAdory", email = "mcadory1119@gmail.com",
            role = c("aut", "cre"))
-Description: Provides vectorized helpers for the Elo rating system
-    applied to professional tennis. Calculates the
-    expected win probability between two players and updates both
-    players' ratings after a match.
-URL: https://mcadory1119.github.io/MSDS457TennisElo/,
-    https://github.com/mcadory1119/MSDS457TennisElo
-BugReports: https://github.com/mcadory1119/MSDS457TennisElo/issues
+Description: Implements the Elo rating system for professional tennis,
+    with separate ratings for hard, clay, and grass courts that are blended
+    with each player's overall rating. Provides functions to clean match
+    data, calculate expected win probabilities, update ratings match by
+    match, rank players, predict matchups, and plot rating histories, along
+    with a cleaned dataset of 8,168 ATP tour-level singles matches from 2023
+    to 2025 derived from Jeff Sackmann's 'tennis_atp' data.
 License: MIT + file LICENSE
-Encoding: UTF-8
-Roxygen: list(markdown = TRUE)
-Suggests: 
+URL: https://github.com/mcadory1119/MSDS457TennisElo,
+    https://mcadory1119.github.io/MSDS457TennisElo/
+BugReports: https://github.com/mcadory1119/MSDS457TennisElo/issues
+Depends: R (>= 4.1.0)
+Imports:
+    ggplot2 (>= 3.4.0),
+    utils
+Suggests:
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Encoding: UTF-8
+Language: en-US
+LazyData: true
+Roxygen: list(markdown = TRUE)
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

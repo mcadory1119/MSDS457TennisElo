@@ -107,7 +107,7 @@ check_players <- function(players, known) {
   unknown <- setdiff(players, known)
   if (length(unknown) > 0) {
     hints <- vapply(unknown, function(p) {
-      close <- utils::agrep(p, known, max.distance = 0.2, value = TRUE)
+      close <- agrep(p, known, max.distance = 0.2, value = TRUE)
       if (length(close) == 0) {
         sprintf("\"%s\"", p)
       } else {
